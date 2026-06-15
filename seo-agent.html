@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SEO Agent Workspace</title>
+  <style>
+    :root {
+      --bg: #edf7fb;
+      --surface: #fffefd;
+      --surface-2: #f4fbff;
+      --ink: #102033;
+      --muted: #607487;
+      --soft: #8aa0b1;
+      --line: #d4e3ec;
+      --line-strong: #a9c2d1;
+      --teal: #0477bf;
+      --teal-dark: #075985;
+      --blue: #0284c7;
+      --amber: #b45309;
+      --red: #b42318;
+      --green: #15803d;
+      --shadow: 0 22px 70px rgba(16, 32, 51, 0.12);
+      --shadow-soft: 0 12px 34px rgba(16, 32, 51, 0.08);
+      --radius: 8px;
+      --radius-sm: 6px;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: "Aptos", "Segoe UI", "Noto Sans", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      letter-spacing: 0;
+      background:
+        linear-gradient(90deg, rgba(4, 119, 191, 0.08) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(16, 32, 51, 0.055) 1px, transparent 1px),
+        linear-gradient(135deg, #f6fbff 0%, #e9f6fb 54%, #fff8e8 100%);
+      background-size: 34px 34px, 34px 34px, auto;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background-image:
+        linear-gradient(rgba(16, 32, 51, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 32, 51, 0.025) 1px, transparent 1px);
+      background-size: 120px 120px;
+      mask-image: linear-gradient(to bottom, #000, transparent 78%);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: var(--teal);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(4, 119, 191, 0.32);
+    }
+
+    a:hover {
+      color: var(--teal-dark);
+      border-bottom-color: currentColor;
+    }
+
+    .workspace {
+      width: min(1760px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 24px 0 38px;
+    }
+
+    .app-header {
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .brand-panel,
+    .mode-tabs,
+    .command-deck,
+    .audit-panel,
+    .compare-pane,
+    .review-panel,
+    .selection-strip {
+      border: 1px solid rgba(169, 194, 209, 0.78);
+      background: rgba(255, 254, 253, 0.91);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-panel {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 20px;
+      border-radius: var(--radius);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .brand-copy p {
+      margin: 5px 0 0;
+      color: var(--muted);
+    }
+
+    .provider-stack {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .header-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    .metric-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 254, 253, 0.78);
+      white-space: nowrap;
+    }
+
+    .metric-chip strong {
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: #fffefd;
+      white-space: nowrap;
+    }
+
+    .pill strong {
+      font-weight: 800;
+    }
+
+    .pill[data-tone="green"] {
+      color: var(--green);
+      border-color: rgba(21, 128, 61, 0.24);
+      background: #effaf2;
+    }
+
+    .pill[data-tone="amber"] {
+      color: #8a4b07;
+      border-color: rgba(180, 83, 9, 0.24);
+      background: #fff7e8;
+    }
+
+    .pill[data-tone="blue"] {
+      color: var(--teal-dark);
+      border-color: rgba(4, 119, 191, 0.24);
+      background: #e9f6ff;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 16%, transparent);
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+    }
+
+    .tab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-button,
+    .button,
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      background: #fffefd;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .tab-button:hover,
+    .button:hover,
+    .icon-button:hover {
+      transform: translateY(-1px);
+      border-color: #74847d;
+      box-shadow: 0 9px 18px rgba(16, 32, 51, 0.08);
+    }
+
+    .tab-button:focus-visible,
+    .button:focus-visible,
+    .icon-button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid rgba(4, 119, 191, 0.24);
+      outline-offset: 2px;
+    }
+
+    .tab-button.is-active {
+      color: #fffefd;
+      border-color: var(--teal-dark);
+      background: var(--teal-dark);
+      box-shadow: inset 0 -3px 0 #b7e3ff;
+    }
+
+    .button.primary {
+      color: #fffefd;
+      border-color: var(--teal-dark);
+      background: var(--teal);
+    }
+
+    .button.primary:hover {
+      background: var(--teal-dark);
+    }
+
+    .button.danger {
+      color: var(--red);
+      border-color: rgba(180, 35, 24, 0.28);
+      background: #fff5f4;
+    }
+
+    .button.ghost {
+      background: transparent;
+    }
+
+    .button.approve {
+      color: var(--green);
+      border-color: rgba(21, 128, 61, 0.26);
+      background: #effaf2;
+    }
+
+    .icon-button {
+      width: 38px;
+      padding: 0;
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    .status-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      min-height: 34px;
+      color: var(--muted);
+      border-left: 1px solid var(--line);
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.is-active {
+      display: block;
+    }
+
+    .command-deck {
+      padding: 16px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+    }
+
+    .deck-grid {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) minmax(320px, 1.6fr) auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: minmax(130px, 1.2fr) minmax(120px, 0.9fr) minmax(80px, 0.5fr);
+      gap: 8px;
+    }
+
+    .field-row.review-filters {
+      grid-template-columns: repeat(3, minmax(150px, 1fr));
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      background: #fffefd;
+      padding: 0 12px;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      min-height: 16px;
+      accent-color: var(--teal);
+    }
+
+    .checkbox-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .deck-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .audit-panel {
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .audit-heading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 254, 253, 0.94), rgba(244, 251, 255, 0.9));
+    }
+
+    .post-title {
+      min-width: 0;
+    }
+
+    .post-title h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .post-title p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: end;
+    }
+
+    .score-ring {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      color: var(--green);
+      font-weight: 800;
+      background:
+        radial-gradient(circle at center, #fffefd 58%, transparent 60%),
+        conic-gradient(var(--green) 86%, #d8e8f2 0);
+      border: 1px solid rgba(21, 128, 61, 0.18);
+    }
+
+    .audit-body {
+      display: grid;
+      grid-template-columns: minmax(280px, 1.15fr) minmax(260px, 0.85fr);
+      gap: 18px;
+      padding: 16px;
+    }
+
+    .audit-block h3,
+    .pane-title h3,
+    .review-title h3 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .audit-list {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      margin: 12px 0 0;
+      list-style: none;
+    }
+
+    .audit-list li {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      color: #38454f;
+    }
+
+    .mark-warning {
+      color: var(--amber);
+      font-weight: 800;
+    }
+
+    .missing-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .block-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 11px;
+      border: 1px dashed rgba(180, 83, 9, 0.38);
+      border-radius: 999px;
+      color: #8a4b07;
+      background: #fff8ed;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .compare-pane {
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 62px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255, 254, 253, 0.96), rgba(244, 251, 255, 0.94));
+    }
+
+    .pane-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pane-badge {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      border-radius: 50%;
+      color: #fffefd;
+      background: var(--teal-dark);
+      font-family: var(--mono);
+      font-weight: 800;
+    }
+
+    .pane-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pane-tools {
+      display: flex;
+      gap: 7px;
+      flex: 0 0 auto;
+    }
+
+    .scroll-area {
+      height: 620px;
+      overflow: auto;
+      background:
+        linear-gradient(90deg, rgba(16, 32, 51, 0.035) 1px, transparent 1px),
+        var(--surface);
+      background-size: 56px 56px, auto;
+      scrollbar-color: #6b8798 #e8f2f8;
+      scrollbar-width: thin;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    .scroll-area::-webkit-scrollbar-track {
+      background: #e8f2f8;
+    }
+
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: #6b8798;
+      border-radius: 999px;
+      border: 2px solid #e8f2f8;
+    }
+
+    .article {
+      max-width: 860px;
+      padding: 30px 34px 52px;
+      margin: 0 auto;
+      color: #24313a;
+      font-size: 15px;
+    }
+
+    .article p {
+      margin: 0 0 17px;
+    }
+
+    .article .lead {
+      font-weight: 750;
+      font-style: italic;
+      color: #1f2933;
+    }
+
+    .article h2 {
+      margin: 30px 0 12px;
+      padding-left: 12px;
+      border-left: 4px solid var(--teal);
+      font-size: 20px;
+      line-height: 1.32;
+    }
+
+    .article h3 {
+      margin: 22px 0 10px;
+      font-size: 17px;
+    }
+
+    .toc-box {
+      width: min(100%, 520px);
+      margin: 0 0 30px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #f5fbff;
+      box-shadow: 6px 6px 0 rgba(4, 119, 191, 0.08);
+    }
+
+    .toc-box h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+    }
+
+    .toc-box ol {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .toc-box li {
+      padding-left: 4px;
+      color: #4c5b66;
+    }
+
+    .inline-image {
+      display: grid;
+      place-items: center;
+      min-height: 220px;
+      margin: 22px 0;
+      border: 1px dashed #b9ceda;
+      color: var(--soft);
+      background:
+        linear-gradient(135deg, rgba(4, 119, 191, 0.08), transparent 42%),
+        #f2f8fb;
+    }
+
+    .revision-note {
+      margin: 0 34px 28px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--amber);
+      color: #6d470b;
+      background: #fff8e9;
+    }
+
+    .review-toolbar {
+      display: grid;
+      grid-template-columns: minmax(420px, 1fr) auto;
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .review-toolbar.command-deck {
+      margin-bottom: 14px;
+    }
+
+    .review-actions {
+      align-self: end;
+      justify-content: flex-end;
+    }
+
+    .review-panel {
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .review-head,
+    .review-row {
+      display: grid;
+      grid-template-columns: minmax(280px, 2.1fr) minmax(130px, 0.75fr) minmax(90px, 0.55fr) minmax(68px, 0.42fr) minmax(120px, 0.7fr) minmax(145px, 0.8fr) minmax(250px, 1fr);
+      gap: 12px;
+      align-items: center;
+      min-width: 1130px;
+    }
+
+    .review-table {
+      overflow-x: auto;
+    }
+
+    .review-head {
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 12px;
+      background: #f5fbff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .review-row {
+      width: 100%;
+      padding: 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 254, 253, 0.72);
+      cursor: pointer;
+    }
+
+    .review-row:hover {
+      background: #f5fbff;
+    }
+
+    .review-row.is-selected {
+      background:
+        linear-gradient(90deg, rgba(4, 119, 191, 0.12), rgba(255, 254, 253, 0.75));
+      box-shadow: inset 4px 0 0 var(--teal);
+    }
+
+    .review-row:focus-visible {
+      outline: 3px solid rgba(4, 119, 191, 0.24);
+      outline-offset: -3px;
+    }
+
+    .article-name strong {
+      display: block;
+      line-height: 1.35;
+    }
+
+    .article-name small,
+    .cell-muted {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+    }
+
+    .score-number {
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: flex-start;
+    }
+
+    .row-actions .button {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .pagination-bar {
+      display: grid;
+      grid-template-columns: minmax(190px, 1fr) auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      background: rgba(245, 251, 255, 0.86);
+    }
+
+    .pagination-summary {
+      color: var(--muted);
+    }
+
+    .pagination-summary strong {
+      color: var(--ink);
+    }
+
+    .per-page {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .per-page select {
+      width: auto;
+      min-height: 34px;
+      padding-right: 28px;
+    }
+
+    .pagination-controls,
+    .page-numbers {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-number.is-active {
+      color: #fffefd;
+      border-color: var(--teal-dark);
+      background: var(--teal);
+    }
+
+    .icon-button:disabled,
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.46;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .editor-shell {
+      display: block;
+      border-bottom: 1px solid var(--line);
+      background: #edf8ff;
+    }
+
+    .editor-shell[hidden] {
+      display: none;
+    }
+
+    .editor-shell .editor-note {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      background: rgba(245, 251, 255, 0.92);
+    }
+
+    .tinymce-source {
+      width: 100%;
+      min-height: 520px;
+      border: 0;
+    }
+
+    .tox-tinymce {
+      border: 0 !important;
+      border-radius: 0 !important;
+    }
+
+    .tox .tox-toolbar,
+    .tox .tox-toolbar__overflow,
+    .tox .tox-toolbar__primary,
+    .tox .tox-menubar {
+      background: #f5fbff !important;
+    }
+
+    .editor-fallback {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #edf8ff;
+    }
+
+    .editor-fallback[hidden] {
+      display: none;
+    }
+
+    .editable-article.is-fallback-editing {
+      outline: 2px solid rgba(4, 119, 191, 0.26);
+      outline-offset: -12px;
+      background: linear-gradient(180deg, rgba(237, 248, 255, 0.72), rgba(255, 254, 253, 0.96));
+    }
+
+    .editable-article.is-fallback-editing:focus {
+      outline-color: rgba(4, 119, 191, 0.46);
+    }
+
+    .selection-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      background:
+        linear-gradient(90deg, rgba(16, 32, 51, 0.04), rgba(255, 254, 253, 0.9));
+    }
+
+    .selection-strip strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .selection-strip span {
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1180px) {
+      .app-header,
+      .deck-grid,
+      .audit-body,
+      .review-toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .provider-stack,
+      .deck-actions {
+        justify-content: flex-start;
+      }
+
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .scroll-area {
+        height: 560px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .workspace {
+        width: min(100% - 20px, 1760px);
+        padding-top: 10px;
+      }
+
+      .brand-panel {
+        align-items: flex-start;
+        grid-template-columns: 1fr;
+        flex-direction: column;
+      }
+
+      .provider-stack,
+      .header-metrics {
+        justify-content: flex-start;
+      }
+
+      .mode-tabs {
+        position: static;
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .tab-list,
+      .tab-button,
+      .status-note,
+      .deck-actions,
+      .deck-actions .button {
+        width: 100%;
+      }
+
+      .field-row,
+      .field-row.review-filters {
+        grid-template-columns: 1fr;
+      }
+
+      .audit-heading,
+      .selection-strip {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+
+      .score-box {
+        justify-self: start;
+      }
+
+      .pane-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .pane-tools {
+        width: 100%;
+      }
+
+      .pane-tools .icon-button,
+      .pane-tools .button {
+        flex: 1;
+      }
+
+      .article {
+        padding: 24px 18px 42px;
+      }
+
+      .revision-note {
+        margin-inline: 18px;
+      }
+
+      .scroll-area {
+        height: 500px;
+      }
+
+      .review-table {
+        overflow-x: visible;
+      }
+
+      .review-head {
+        display: none;
+      }
+
+      .review-row {
+        min-width: 0;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 12px;
+        align-items: start;
+      }
+
+      .review-row .article-name,
+      .review-row .row-actions {
+        grid-column: 1 / -1;
+      }
+
+      .review-row > span:not(.article-name):not(.row-actions) {
+        display: grid;
+        gap: 3px;
+        min-width: 0;
+        font-size: 13px;
+      }
+
+      .review-row > span:nth-child(2)::before {
+        content: "Danh mục";
+        color: var(--soft);
+        font-size: 11px;
+      }
+
+      .review-row > span:nth-child(3)::before {
+        content: "Ngôn ngữ";
+        color: var(--soft);
+        font-size: 11px;
+      }
+
+      .review-row > span:nth-child(4)::before {
+        content: "Điểm";
+        color: var(--soft);
+        font-size: 11px;
+      }
+
+      .review-row > span:nth-child(5)::before {
+        content: "Trạng thái";
+        color: var(--soft);
+        font-size: 11px;
+      }
+
+      .review-row > span:nth-child(6)::before {
+        content: "Ngày chạy";
+        color: var(--soft);
+        font-size: 11px;
+      }
+
+      .row-actions .button {
+        flex: 1 1 72px;
+      }
+
+      .pagination-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .pagination-controls,
+      .page-numbers {
+        width: 100%;
+      }
+
+      .page-numbers {
+        justify-content: center;
+      }
+
+      .pagination-controls .icon-button {
+        flex: 1 0 44px;
+      }
+
+      .editor-note {
+        width: 100%;
+        margin-left: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="workspace">
+    <header class="app-header">
+      <section class="brand-panel" aria-label="Thông tin SEO Agent">
+        <div class="brand-lockup">
+          <div class="brand-copy">
+            <p class="eyebrow">WordPress SEO Workflow</p>
+            <h1>SEO Agent</h1>
+            <p>Biên tập heading, mục lục và liên kết nội bộ trước khi duyệt bài.</p>
+          </div>
+        </div>
+        <div>
+          <div class="provider-stack" aria-label="Cấu hình AI">
+            <span class="pill" data-tone="blue"><span class="dot"></span>BEDROCK</span>
+            <span class="pill">openai.gpt-oss-20b-1:0</span>
+            <button class="button ghost" type="button">Đổi model</button>
+          </div>
+          <div class="header-metrics" aria-label="Trạng thái nhanh">
+            <span class="metric-chip">Hoàn tất <strong>1</strong></span>
+            <span class="metric-chip">Chờ duyệt <strong>82</strong></span>
+            <span class="metric-chip">Điểm TB <strong>60/70</strong></span>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <nav class="mode-tabs" aria-label="Chọn màn hình">
+      <div class="tab-list" role="tablist">
+        <button class="tab-button is-active" type="button" role="tab" aria-selected="true" data-tab="run">Chạy SEO Agent</button>
+        <button class="tab-button" type="button" role="tab" aria-selected="false" data-tab="review">Duyệt bài</button>
+      </div>
+      <span class="status-note" id="statusNote"><span class="dot" style="color: var(--green)"></span>Sẵn sàng xử lý bài viết.</span>
+    </nav>
+
+    <section class="view-section is-active" id="runView" aria-labelledby="runTab">
+      <form class="command-deck">
+        <div class="deck-grid">
+          <div class="field">
+            <label for="postId">Post ID hoặc URL bài viết</label>
+            <input id="postId" name="postId" value="17640" inputmode="numeric" />
+          </div>
+
+          <div class="field">
+            <label>Bộ lọc lấy từ WordPress</label>
+            <div class="field-row">
+              <select aria-label="Danh mục">
+                <option>Tất cả danh mục</option>
+                <option>Công nghệ</option>
+                <option>Case study</option>
+                <option>News</option>
+              </select>
+              <select aria-label="Số lượng">
+                <option>10 bài</option>
+                <option>25 bài</option>
+                <option>50 bài</option>
+              </select>
+              <select aria-label="Số luồng">
+                <option>1 luồng</option>
+                <option>2 luồng</option>
+                <option>4 luồng</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="deck-actions">
+            <label class="checkbox-line"><input type="checkbox" checked />Bỏ qua đã duyệt</label>
+            <button class="button" type="button" id="fetchBtn">Lấy từ WP</button>
+            <button class="button primary" type="button" id="runBtn">Chạy SEO Agent</button>
+          </div>
+        </div>
+      </form>
+
+      <section class="audit-panel" aria-label="Kết quả phân tích bài viết">
+        <div class="audit-heading">
+          <div class="post-title">
+            <h2>Post 17640 - FPT Japanの二つのプロジェクトチームが「GIGA Hunter」賞をダブル受賞</h2>
+            <p>AI đã phát hiện thiếu cấu trúc heading và cần thêm mục lục để tăng khả năng quét nội dung.</p>
+          </div>
+          <div class="score-box">
+            <span class="pill" data-tone="green"><span class="dot"></span>Xong</span>
+            <div class="score-ring" aria-label="Điểm SEO">60/70</div>
+          </div>
+        </div>
+        <div class="audit-body">
+          <div class="audit-block">
+            <h3>Vấn đề phát hiện</h3>
+            <ul class="audit-list">
+              <li><span class="mark-warning">!</span><span>H2 còn thiếu tín hiệu SEO gốc, ví dụ thị trường và lĩnh vực cụ thể.</span></li>
+              <li><span class="mark-warning">!</span><span>Một số ý chính đang nằm trong đoạn dài, chưa có heading tách nhịp đọc.</span></li>
+              <li><span class="mark-warning">!</span><span>Thiếu mục lục để người đọc nhảy nhanh tới từng phần nội dung.</span></li>
+              <li><span class="mark-warning">!</span><span>CTA hoặc bước tiếp theo chưa rõ ở cuối bài viết.</span></li>
+            </ul>
+          </div>
+          <div class="audit-block">
+            <h3>Block còn thiếu</h3>
+            <div class="missing-grid" aria-label="Các block heading thiếu">
+              <span class="block-chip">H2-4</span>
+              <span class="block-chip">H2-5</span>
+              <span class="block-chip">H2-6</span>
+              <span class="block-chip">TOC</span>
+              <span class="block-chip">CTA</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="compare-grid" aria-label="So sánh nội dung trước và sau SEO">
+        <article class="compare-pane">
+          <header class="pane-head">
+            <div class="pane-title">
+              <span class="pane-badge">A</span>
+              <div>
+                <h3>Nội dung gốc</h3>
+                <p>Đoạn dài, chưa chia H2 đầy đủ</p>
+              </div>
+            </div>
+            <div class="pane-tools">
+              <button class="icon-button" type="button" title="Sao chép">C</button>
+              <button class="icon-button" type="button" title="Mở rộng">[]</button>
+            </div>
+          </header>
+          <div class="scroll-area">
+            <div class="article">
+              <h3>Mục lục</h3>
+              <ol>
+                <li><a href="#">FPT Japanの二つのプロジェクトチームが「GIGA Hunter」賞をダブル受賞</a></li>
+                <li><a href="#">OddsParkが3年間で2,700万米ドル規模の戦略的プロジェクト契約締結に成功し「GIGA Hunter Gold」賞を獲得</a></li>
+                <li><a href="#">CDOが顧客との強固な関係を成功の鍵と語る</a></li>
+                <li><a href="#">FJPがPrivate GPT以外のAIツール導入を積極的に提案</a></li>
+                <li><a href="#">Takenakaプロジェクトチームが関西地域で最大規模のDXプロジェクトを成功させ「GIGA Hunter Bronze」を受賞</a></li>
+              </ol>
+
+              <h2>FPT Japanの二つのプロジェクトチームが「GIGA Hunter」賞をダブル受賞</h2>
+              <p class="lead">Chiều 20/12, tại văn phòng Mita (Tokyo), Digital Logistics Industry Group (DLG) - FPT Japan tổ chức hội nghị tổng kết hoạt động năm 2025 và công bố mục tiêu, định hướng chiến lược cho năm 2026.</p>
+              <p>Năm 2025 được đánh giá là giai đoạn tăng trưởng tích cực của DLG trong lĩnh vực Digital Logistics tại thị trường Nhật Bản. Group từng bước mở rộng quy mô, nâng cao năng lực triển khai các dự án tích hợp AI, dữ liệu và chuyển đổi số.</p>
+              <div class="inline-image">Khung ảnh bài viết gốc</div>
+              <p>Thông tin về các dự án được trình bày theo thứ tự thời gian, nhưng một số đoạn chưa có heading tách ý nên người đọc khó nắm cấu trúc khi lướt nhanh.</p>
+              <p>Đại diện CDO cho biết sự phối hợp giữa các team là yếu tố quan trọng giúp tăng tốc triển khai, đồng thời mở rộng khả năng hợp tác với khách hàng tại Nhật Bản.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="compare-pane">
+          <header class="pane-head">
+            <div class="pane-title">
+              <span class="pane-badge">B</span>
+              <div>
+                <h3>Nội dung sau SEO</h3>
+                <p>Đã thêm mục lục, H2 và nhịp đọc</p>
+              </div>
+            </div>
+            <div class="pane-tools">
+              <button class="icon-button" type="button" title="Sao chép">C</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </div>
+          </header>
+          <div class="scroll-area">
+            <div class="article">
+              <div class="toc-box">
+                <h4>Mục lục</h4>
+                <ol>
+                  <li><a href="#">FPT Japan ghi nhận hai dự án đạt giải GIGA Hunter</a></li>
+                  <li><a href="#">OddsPark và hợp đồng chiến lược 2,700 vạn USD</a></li>
+                  <li><a href="#">Vai trò của CDO trong quan hệ khách hàng</a></li>
+                  <li><a href="#">Đề xuất công cụ AI ngoài Private GPT</a></li>
+                  <li><a href="#">Takenaka và dự án DX quy mô lớn tại Kansai</a></li>
+                  <li><a href="#">Ý nghĩa giải thưởng với chiến lược 2026</a></li>
+                </ol>
+              </div>
+
+              <h2>FPT Japan ghi nhận hai dự án đạt giải GIGA Hunter</h2>
+              <p class="lead">Chiều 20/12, tại văn phòng Mita (Tokyo), Digital Logistics Industry Group (DLG) - FPT Japan tổ chức hội nghị tổng kết hoạt động năm 2025 và công bố mục tiêu, định hướng chiến lược cho năm 2026.</p>
+              <p>Nội dung sau SEO giữ nguyên thông tin cốt lõi, nhưng tách lại cấu trúc theo từng cụm ý để người đọc dễ theo dõi và công cụ tìm kiếm hiểu tốt hơn trọng tâm bài viết.</p>
+
+              <h2>OddsPark và hợp đồng chiến lược 2,700 vạn USD</h2>
+              <p>Dự án OddsPark được nhấn mạnh như một dấu mốc thương mại quan trọng, thể hiện năng lực triển khai giải pháp logistics số của FPT Japan tại thị trường Nhật Bản.</p>
+
+              <h2>Vai trò của CDO trong quan hệ khách hàng</h2>
+              <p>CDO cho rằng sự thấu hiểu mục tiêu kinh doanh, khả năng phản hồi nhanh và chất lượng triển khai là nền tảng giúp đội dự án xây dựng niềm tin lâu dài với khách hàng.</p>
+
+              <h2>Đề xuất công cụ AI ngoài Private GPT</h2>
+              <p>Nhóm dự án cũng chủ động khảo sát thêm các giải pháp AI phù hợp với từng bối cảnh vận hành, từ đó đề xuất phương án triển khai linh hoạt hơn.</p>
+
+              <h2>Takenaka và dự án DX quy mô lớn tại Kansai</h2>
+              <p>Dự án Takenaka được xem là một trong các điểm sáng về chuyển đổi số tại khu vực Kansai, đóng góp trực tiếp vào kết quả chung của DLG trong năm.</p>
+            </div>
+            <aside class="revision-note">
+              Gợi ý biên tập: thêm CTA cuối bài để điều hướng người đọc tới trang dịch vụ hoặc case study liên quan.
+            </aside>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <section class="view-section" id="reviewView" aria-labelledby="reviewTab">
+      <div class="review-toolbar command-deck">
+        <div class="field">
+          <label>Bộ lọc danh sách duyệt</label>
+          <div class="field-row review-filters">
+            <select aria-label="Trạng thái">
+              <option>Tất cả trạng thái</option>
+              <option>Chờ duyệt</option>
+              <option>Đã duyệt</option>
+              <option>Bị từ chối</option>
+            </select>
+            <select aria-label="Danh mục">
+              <option>Tất cả danh mục</option>
+              <option>Công nghệ</option>
+              <option>Case study</option>
+              <option>News</option>
+            </select>
+            <select aria-label="Ngôn ngữ">
+              <option>Tất cả ngôn ngữ</option>
+              <option>vi</option>
+              <option>ja</option>
+            </select>
+          </div>
+        </div>
+        <div class="deck-actions review-actions">
+          <button class="button" type="button" id="reloadBtn">Tải danh sách</button>
+          <button class="button primary" type="button" id="approveAllBtn">Duyệt tất cả 82 bài</button>
+        </div>
+      </div>
+
+      <section class="review-panel" aria-label="Danh sách bài cần duyệt">
+        <div class="review-table">
+          <div class="review-head" aria-hidden="true">
+            <span>Bài viết</span>
+            <span>Danh mục</span>
+            <span>Ngôn ngữ</span>
+            <span>Điểm</span>
+            <span>Trạng thái</span>
+            <span>Ngày chạy</span>
+            <span>Thao tác</span>
+          </div>
+
+          <div class="review-row is-selected" role="button" tabindex="0" data-title="DLG FPT Japan tổng kết 2025, đặt mục tiêu tăng tốc AX">
+            <span class="article-name">
+              <strong>DLG FPT Japan tổng kết 2025, đặt mục tiêu tăng tốc AX trong năm 2026</strong>
+              <small>#19189 - Sua Xem</small>
+            </span>
+            <span>Công nghệ</span>
+            <span>vi</span>
+            <span class="score-number">60</span>
+            <span><span class="pill" data-tone="green">Đã duyệt</span></span>
+            <span>2026-06-04 15:36</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button" type="button">Rollback</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="FPT Japan và giải pháp AI cho logistics Nhật Bản">
+            <span class="article-name">
+              <strong>FPT Japan và giải pháp AI cho logistics Nhật Bản</strong>
+              <small>#19204 - Sua Xem</small>
+            </span>
+            <span>Case study</span>
+            <span>ja</span>
+            <span class="score-number">64</span>
+            <span><span class="pill" data-tone="amber">Chờ duyệt</span></span>
+            <span>2026-06-05 09:18</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="Chiến lược tăng trưởng Digital Logistics năm 2026">
+            <span class="article-name">
+              <strong>Chiến lược tăng trưởng Digital Logistics năm 2026</strong>
+              <small>#19216 - Sua Xem</small>
+            </span>
+            <span>News</span>
+            <span>vi</span>
+            <span class="score-number">58</span>
+            <span><span class="pill" data-tone="amber">Chờ duyệt</span></span>
+            <span>2026-06-06 10:42</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="Ứng dụng Private GPT trong vận hành logistics">
+            <span class="article-name">
+              <strong>Ứng dụng Private GPT trong vận hành logistics</strong>
+              <small>#19222 - Sua Xem</small>
+            </span>
+            <span>Công nghệ</span>
+            <span>vi</span>
+            <span class="score-number">62</span>
+            <span><span class="pill" data-tone="amber">Chờ duyệt</span></span>
+            <span>2026-06-07 08:20</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="Takenaka và dự án DX quy mô lớn tại Kansai">
+            <span class="article-name">
+              <strong>Takenaka và dự án DX quy mô lớn tại Kansai</strong>
+              <small>#19230 - Sua Xem</small>
+            </span>
+            <span>Case study</span>
+            <span>ja</span>
+            <span class="score-number">66</span>
+            <span><span class="pill" data-tone="green">Đã duyệt</span></span>
+            <span>2026-06-07 11:05</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button" type="button">Rollback</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="CDO chia sẻ về quan hệ khách hàng tại Nhật Bản">
+            <span class="article-name">
+              <strong>CDO chia sẻ về quan hệ khách hàng tại Nhật Bản</strong>
+              <small>#19241 - Sua Xem</small>
+            </span>
+            <span>News</span>
+            <span>vi</span>
+            <span class="score-number">57</span>
+            <span><span class="pill" data-tone="amber">Chờ duyệt</span></span>
+            <span>2026-06-08 13:12</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="OddsPark và hợp đồng chiến lược 2,700 vạn USD">
+            <span class="article-name">
+              <strong>OddsPark và hợp đồng chiến lược 2,700 vạn USD</strong>
+              <small>#19255 - Sua Xem</small>
+            </span>
+            <span>Case study</span>
+            <span>ja</span>
+            <span class="score-number">65</span>
+            <span><span class="pill" data-tone="amber">Chờ duyệt</span></span>
+            <span>2026-06-09 09:40</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="Chuẩn hóa mục lục cho nhóm bài công nghệ">
+            <span class="article-name">
+              <strong>Chuẩn hóa mục lục cho nhóm bài công nghệ</strong>
+              <small>#19260 - Sua Xem</small>
+            </span>
+            <span>Công nghệ</span>
+            <span>vi</span>
+            <span class="score-number">59</span>
+            <span><span class="pill" data-tone="amber">Chờ duyệt</span></span>
+            <span>2026-06-09 16:25</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="Mở rộng dữ liệu vận hành cho dự án logistics">
+            <span class="article-name">
+              <strong>Mở rộng dữ liệu vận hành cho dự án logistics</strong>
+              <small>#19273 - Sua Xem</small>
+            </span>
+            <span>Công nghệ</span>
+            <span>vi</span>
+            <span class="score-number">61</span>
+            <span><span class="pill" data-tone="amber">Chờ duyệt</span></span>
+            <span>2026-06-10 10:10</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="Cloud migration và bài toán hiệu năng tại Nhật">
+            <span class="article-name">
+              <strong>Cloud migration và bài toán hiệu năng tại Nhật</strong>
+              <small>#19288 - Sua Xem</small>
+            </span>
+            <span>Case study</span>
+            <span>vi</span>
+            <span class="score-number">63</span>
+            <span><span class="pill" data-tone="green">Đã duyệt</span></span>
+            <span>2026-06-11 14:55</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button" type="button">Rollback</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="AI automation trong kiểm thử phần mềm logistics">
+            <span class="article-name">
+              <strong>AI automation trong kiểm thử phần mềm logistics</strong>
+              <small>#19302 - Sua Xem</small>
+            </span>
+            <span>Công nghệ</span>
+            <span>vi</span>
+            <span class="score-number">56</span>
+            <span><span class="pill" data-tone="amber">Chờ duyệt</span></span>
+            <span>2026-06-12 09:31</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+
+          <div class="review-row" role="button" tabindex="0" data-title="Tối ưu heading cho chuỗi bài chuyển đổi số">
+            <span class="article-name">
+              <strong>Tối ưu heading cho chuỗi bài chuyển đổi số</strong>
+              <small>#19318 - Sua Xem</small>
+            </span>
+            <span>News</span>
+            <span>vi</span>
+            <span class="score-number">60</span>
+            <span><span class="pill" data-tone="amber">Chờ duyệt</span></span>
+            <span>2026-06-13 17:22</span>
+            <span class="row-actions">
+              <button class="button" type="button">Xem</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </span>
+          </div>
+        </div>
+        <div class="pagination-bar" aria-label="Phân trang danh sách duyệt">
+          <div class="pagination-summary">
+            Hiển thị <strong id="pageRange">1-5</strong> trong <strong id="totalRows">12</strong> bài
+          </div>
+          <label class="per-page" for="perPageSelect">
+            Mỗi trang
+            <select id="perPageSelect">
+              <option value="5">5 bài</option>
+              <option value="10">10 bài</option>
+            </select>
+          </label>
+          <div class="pagination-controls">
+            <button class="icon-button" type="button" id="prevPage" title="Trang trước">&lt;</button>
+            <div class="page-numbers" id="pageNumbers" aria-label="Số trang"></div>
+            <button class="icon-button" type="button" id="nextPage" title="Trang sau">&gt;</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="selection-strip">
+        <div>
+          <strong id="selectedTitle">DLG FPT Japan tổng kết 2025, đặt mục tiêu tăng tốc AX</strong>
+          <span>Đang xem bản so sánh để kiểm tra trước khi duyệt hoặc rollback.</span>
+        </div>
+        <span class="pill" data-tone="blue">So sánh 2 bên</span>
+      </div>
+
+      <section class="compare-grid" aria-label="So sánh bài trong màn duyệt">
+        <article class="compare-pane">
+          <header class="pane-head">
+            <div class="pane-title">
+              <span class="pane-badge">O</span>
+              <div>
+                <h3>Nội dung gốc</h3>
+                <p>Trước khi AI tái cấu trúc</p>
+              </div>
+            </div>
+            <div class="pane-tools">
+              <button class="icon-button" type="button" title="Sao chép">C</button>
+            </div>
+          </header>
+          <div class="scroll-area">
+            <div class="article">
+              <p class="lead">Chiều 20/12, tại văn phòng Mita (Tokyo), DLG - FPT Japan tổ chức hội nghị tổng kết hoạt động năm 2025 và công bố mục tiêu chiến lược cho năm 2026.</p>
+              <p>Năm 2025 được đánh giá là giai đoạn tăng trưởng tích cực của DLG trong lĩnh vực Digital Logistics tại thị trường Nhật Bản. Group từng bước mở rộng quy mô, nâng cao năng lực triển khai các dự án tích hợp AI, dữ liệu và chuyển đổi số.</p>
+              <div class="inline-image">Ảnh trong bài viết</div>
+              <p>Doanh thu năm 2025 đạt mức 70,5 triệu USD và dự kiến đạt 72,5 triệu USD, vượt kế hoạch đã cam kết ban đầu.</p>
+              <p>Nội dung hiện tại có nhiều đoạn thông tin tốt nhưng chưa chia thành các cụm heading đủ rõ cho người đọc quét nhanh.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="compare-pane">
+          <header class="pane-head">
+            <div class="pane-title">
+              <span class="pane-badge">S</span>
+              <div>
+                <h3>Nội dung sau SEO</h3>
+                <p>Bản đề xuất để duyệt</p>
+              </div>
+            </div>
+            <div class="pane-tools">
+              <button class="button" type="button" id="editModeBtn">Mở editor</button>
+              <button class="button primary" type="button" id="saveEditorBtn" hidden>Cập nhật nháp</button>
+              <button class="button approve" type="button">Duyệt</button>
+              <button class="button" type="button">Rollback</button>
+              <button class="button danger" type="button">Từ chối</button>
+            </div>
+          </header>
+          <div class="editor-shell" id="editorShell" hidden>
+            <div class="editor-note" id="editorNote">Chế độ Visual giống WordPress: bôi đen chữ rồi chọn biểu tượng link để gắn liên kết nội bộ.</div>
+            <textarea class="tinymce-source" id="reviewSeoEditor"></textarea>
+          </div>
+          <div class="scroll-area">
+            <div class="article editable-article" id="reviewSeoArticle" contenteditable="false" spellcheck="true">
+              <div class="toc-box">
+                <h4>Mục lục</h4>
+                <ol>
+                  <li><a href="#">DLG FPT Japan tổ chức hội nghị tổng kết 2025</a></li>
+                  <li><a href="#">DLG đạt doanh thu 72,5 triệu USD năm 2025</a></li>
+                  <li><a href="#">Chiến lược 2026: tạo giá trị tuyệt đối</a></li>
+                  <li><a href="#">Mục tiêu doanh thu 91 triệu USD năm 2026</a></li>
+                  <li><a href="#">Đánh giá thành tích 2025 và động lực 2026</a></li>
+                </ol>
+              </div>
+              <h2>DLG FPT Japan tổ chức hội nghị tổng kết 2025</h2>
+              <p class="lead">Chiều 20/12, tại văn phòng Mita (Tokyo), Digital Logistics Industry Group (DLG) - FPT Japan tổ chức hội nghị tổng kết hoạt động năm 2025.</p>
+              <p>Sự kiện có sự tham dự của ban lãnh đạo cùng các quản lý chủ chốt và thành viên Việt - Nhật trong group.</p>
+              <h2>DLG đạt doanh thu 72,5 triệu USD năm 2025</h2>
+              <p>Năm 2025 được đánh giá là giai đoạn tăng trưởng tích cực. DLG tiếp tục mở rộng quy mô và nâng cao năng lực triển khai các dự án tích hợp AI, dữ liệu và chuyển đổi số.</p>
+              <h2>Chiến lược 2026: tạo giá trị tuyệt đối</h2>
+              <p>Mục tiêu năm 2026 là tiếp tục tăng tốc AX, đồng thời chuẩn hóa cách đo lường giá trị mang lại cho từng khách hàng.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/8.1.2/tinymce.min.js" referrerpolicy="origin" defer></script>
+  <script src="./seo-agent.js" defer></script>
+</body>
+</html>
